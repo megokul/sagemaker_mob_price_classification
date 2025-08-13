@@ -13,16 +13,19 @@ import pandas as pd
 
 
 def model_fn(model_dir):
-    clf=joblib.load(os.path.join(model_dir,"model.joblib"))
 
-if __name__=="__main__":
+    model_path = os.path.join(model_dir, "model.joblib")
+    model = joblib.load(model_path)
+    return model
+
+if __name__ == "__main__":
 
     print("[Info] Extracting arguments")
-    parser=argparse.ArgumentParser()
+    parser = argparse.ArgumentParser()
 
     ## Hyperparameter
-    parser.add_argument("--n_estimators",type=int,default=100)
-    parser.add_argument("--random_state",type=int,default=0)
+    parser.add_argument("--n_estimators", type=int, default=100)
+    parser.add_argument("--random_state", type=int, default=0)
 
     ### Data,model,and output directories
     parser.add_argument("--model-dir", type=str, default=os.environ.get("SM_MODEL_DIR"))
@@ -31,7 +34,7 @@ if __name__=="__main__":
     parser.add_argument("--train-file", type=str, default="train-V-1.csv")
     parser.add_argument("--test-file", type=str, default="test-V-1.csv")
 
-    args, _ =parser.parse_known_args()
+    args, _ = parser.parse_known_args()
 
     print("SKLearn Version: ", sklearn.__version__)
     print("Joblib Version: ", joblib.__version__)
@@ -72,21 +75,20 @@ if __name__=="__main__":
 
     print("Training RandomForest Model ....")
     print()
-    model=RandomForestClassifier(n_estimators=args.n_estimators,random_state=args.random_state,
-                                 verbose=2,n_jobs=1)
-    
-    model.fit(X_train,y_train)
+    model = RandomForestClassifier(n_estimators=args.n_estimators, random_state=args.random_state, verbose=2, n_jobs=1)
+
+    model.fit(X_train, y_train)
 
     print()
 
-    model_path=os.path.join(args.model_dir,"model.joblib")
-    joblib.dump(model,model_path)
+    model_path = os.path.join(args.model_dir, "model.joblib")
+    joblib.dump(model, model_path)
 
     print("Model saved at" + model_path)
 
     y_pred_test = model.predict(X_test)
-    test_acc = accuracy_score(y_test,y_pred_test)
-    test_rep = classification_report(y_test,y_pred_test)
+    test_acc = accuracy_score(y_test, y_pred_test)
+    test_rep = classification_report(y_test, y_pred_test)
 
     print()
     print("---- METRICS RESULTS FOR TESTING DATA ----")
